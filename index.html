@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mahadev DJ System | आपके मनोरंजन का साथी - पिथौरागढ़</title>
+  <!-- Preload Hero Image for Faster Opening -->
+  <link rel="preload" as="image" href="hero.png" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Poppins & Noto Sans Devanagari -->
@@ -133,15 +135,20 @@
     }
     .btn-gold-3d:active { transform: translateY(0) scale(0.98); }
 
-    .page-view { display: none; animation: pageReveal 0.32s ease; }
+    .page-view { display: none; animation: pageReveal 0.28s ease; }
     .page-view.active { display: block; }
     @keyframes pageReveal {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     #mobileDrawerPanel {
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Dark background while images load (No white flash) */
+    img {
+      background-color: #0d0a05;
     }
   </style>
 </head>
@@ -182,7 +189,6 @@
             <span class="text-lg sm:text-xl font-extrabold gold-text tracking-tight">Mahadev</span>
             <span class="text-base sm:text-lg font-bold italic text-white tracking-wide">DJ System</span>
           </div>
-          <!-- Updated Brand Location -->
           <span class="block text-[10px] sm:text-[11px] font-medium text-gold-300/85 tracking-wide">Chandak, Pithoragarh</span>
         </div>
       </button>
@@ -237,10 +243,9 @@
     <!-- ================= 1. HOME PAGE ================= -->
     <section id="page-home" class="page-view active">
       <div class="relative overflow-hidden border-b border-gold-500/45 bg-black">
-        <!-- Clear Hero Banner Image (hero.png) -->
-        <img src="hero.png" alt="Mahadev DJ System Banner"
-             class="w-full h-[360px] sm:h-[460px] lg:h-[520px] object-cover object-center opacity-90" />
-        <!-- Soft Dark Overlay only at bottom so text pops clearly -->
+        <!-- Priority Hero Banner Image -->
+        <img src="hero.png" alt="Mahadev DJ System Banner" fetchpriority="high" decoding="async"
+             class="w-full h-[360px] sm:h-[460px] lg:h-[520px] object-cover object-center opacity-90 bg-[#0d0a05]" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/35 to-black/25"></div>
 
         <!-- Hero Content Over Image -->
@@ -282,28 +287,28 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <button onclick="navigateTo('services')" class="gold-card rounded-2xl overflow-hidden group hover:-translate-y-1">
-            <img src="wedding.jpg" alt="शादी समारोह" class="w-full h-28 object-cover group-hover:scale-105 transition" />
+            <img src="wedding.jpg" alt="शादी समारोह" loading="lazy" decoding="async" class="w-full h-28 object-cover bg-[#0d0a05] group-hover:scale-105 transition" />
             <div class="p-3 text-center">
               <span class="font-bold text-gold-200 text-sm sm:text-base font-hindi">शादी समारोह</span>
             </div>
           </button>
 
           <button onclick="navigateTo('services')" class="gold-card rounded-2xl overflow-hidden group hover:-translate-y-1">
-            <img src="birthday.jpg" alt="जन्मदिन पार्टी" class="w-full h-28 object-cover group-hover:scale-105 transition" />
+            <img src="birthday.jpg" alt="जन्मदिन पार्टी" loading="lazy" decoding="async" class="w-full h-28 object-cover bg-[#0d0a05] group-hover:scale-105 transition" />
             <div class="p-3 text-center">
               <span class="font-bold text-gold-200 text-sm sm:text-base font-hindi">जन्मदिन पार्टी</span>
             </div>
           </button>
 
           <button onclick="navigateTo('services')" class="gold-card rounded-2xl overflow-hidden group hover:-translate-y-1">
-            <img src="stage.jpg" alt="स्टेज शो" class="w-full h-28 object-cover group-hover:scale-105 transition" />
+            <img src="stage.jpg" alt="स्टेज शो" loading="lazy" decoding="async" class="w-full h-28 object-cover bg-[#0d0a05] group-hover:scale-105 transition" />
             <div class="p-3 text-center">
               <span class="font-bold text-gold-200 text-sm sm:text-base font-hindi">स्टेज शो</span>
             </div>
           </button>
 
           <button onclick="navigateTo('services')" class="gold-card rounded-2xl overflow-hidden group hover:-translate-y-1">
-            <img src="cultural.jpg" alt="सांस्कृतिक कार्यक्रम" class="w-full h-28 object-cover group-hover:scale-105 transition" />
+            <img src="cultural.jpg" alt="सांस्कृतिक कार्यक्रम" loading="lazy" decoding="async" class="w-full h-28 object-cover bg-[#0d0a05] group-hover:scale-105 transition" />
             <div class="p-3 text-center">
               <span class="font-bold text-gold-200 text-sm sm:text-base font-hindi">सांस्कृतिक कार्यक्रम</span>
             </div>
@@ -337,8 +342,8 @@
             <!-- Reel 1 -->
             <a href="https://www.instagram.com/reel/Dg-L86vB9-A/" target="_blank" rel="noopener noreferrer"
                class="shrink-0 w-[240px] sm:w-[260px] snap-center gold-card rounded-2xl overflow-hidden group block text-center">
-              <div class="relative h-64 bg-black">
-                <img src="wedding.jpg" alt="DJ Reel 1" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition" />
+              <div class="relative h-64 bg-[#0d0a05]">
+                <img src="wedding.jpg" alt="DJ Reel 1" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-80 bg-[#0d0a05] group-hover:scale-105 transition" />
                 <div class="absolute inset-0 flex items-center justify-center bg-black/30">
                   <span class="w-14 h-14 rounded-full bg-gold-400/90 text-black flex items-center justify-center text-2xl shadow-lg">▶</span>
                 </div>
@@ -351,8 +356,8 @@
             <!-- Reel 2 -->
             <a href="https://www.instagram.com/reel/Dg76GO-hj_6/" target="_blank" rel="noopener noreferrer"
                class="shrink-0 w-[240px] sm:w-[260px] snap-center gold-card rounded-2xl overflow-hidden group block text-center">
-              <div class="relative h-64 bg-black">
-                <img src="birthday.jpg" alt="DJ Reel 2" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition" />
+              <div class="relative h-64 bg-[#0d0a05]">
+                <img src="birthday.jpg" alt="DJ Reel 2" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-80 bg-[#0d0a05] group-hover:scale-105 transition" />
                 <div class="absolute inset-0 flex items-center justify-center bg-black/30">
                   <span class="w-14 h-14 rounded-full bg-gold-400/90 text-black flex items-center justify-center text-2xl shadow-lg">▶</span>
                 </div>
@@ -365,8 +370,8 @@
             <!-- Reel 3 -->
             <a href="https://www.instagram.com/reel/DgxVVaGN0y5/" target="_blank" rel="noopener noreferrer"
                class="shrink-0 w-[240px] sm:w-[260px] snap-center gold-card rounded-2xl overflow-hidden group block text-center">
-              <div class="relative h-64 bg-black">
-                <img src="stage.jpg" alt="DJ Reel 3" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition" />
+              <div class="relative h-64 bg-[#0d0a05]">
+                <img src="stage.jpg" alt="DJ Reel 3" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-80 bg-[#0d0a05] group-hover:scale-105 transition" />
                 <div class="absolute inset-0 flex items-center justify-center bg-black/30">
                   <span class="w-14 h-14 rounded-full bg-gold-400/90 text-black flex items-center justify-center text-2xl shadow-lg">▶</span>
                 </div>
@@ -379,8 +384,8 @@
             <!-- Reel 4 -->
             <a href="https://www.instagram.com/reel/Dd_wmbRv8KO/" target="_blank" rel="noopener noreferrer"
                class="shrink-0 w-[240px] sm:w-[260px] snap-center gold-card rounded-2xl overflow-hidden group block text-center">
-              <div class="relative h-64 bg-black">
-                <img src="cultural.jpg" alt="DJ Reel 4" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition" />
+              <div class="relative h-64 bg-[#0d0a05]">
+                <img src="cultural.jpg" alt="DJ Reel 4" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-80 bg-[#0d0a05] group-hover:scale-105 transition" />
                 <div class="absolute inset-0 flex items-center justify-center bg-black/30">
                   <span class="w-14 h-14 rounded-full bg-gold-400/90 text-black flex items-center justify-center text-2xl shadow-lg">▶</span>
                 </div>
@@ -393,8 +398,8 @@
             <!-- Reel 5 -->
             <a href="https://www.instagram.com/reel/DV3k14zASLC/" target="_blank" rel="noopener noreferrer"
                class="shrink-0 w-[240px] sm:w-[260px] snap-center gold-card rounded-2xl overflow-hidden group block text-center">
-              <div class="relative h-64 bg-black">
-                <img src="djconsole.jpg" alt="DJ Reel 5" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition" />
+              <div class="relative h-64 bg-[#0d0a05]">
+                <img src="djconsole.jpg" alt="DJ Reel 5" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-80 bg-[#0d0a05] group-hover:scale-105 transition" />
                 <div class="absolute inset-0 flex items-center justify-center bg-black/30">
                   <span class="w-14 h-14 rounded-full bg-gold-400/90 text-black flex items-center justify-center text-2xl shadow-lg">▶</span>
                 </div>
@@ -407,8 +412,8 @@
             <!-- Reel 6 -->
             <a href="https://www.instagram.com/reel/DU3WGEmAVtB/" target="_blank" rel="noopener noreferrer"
                class="shrink-0 w-[240px] sm:w-[260px] snap-center gold-card rounded-2xl overflow-hidden group block text-center">
-              <div class="relative h-64 bg-black">
-                <img src="lighting.jpg" alt="DJ Reel 6" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition" />
+              <div class="relative h-64 bg-[#0d0a05]">
+                <img src="lighting.jpg" alt="DJ Reel 6" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-80 bg-[#0d0a05] group-hover:scale-105 transition" />
                 <div class="absolute inset-0 flex items-center justify-center bg-black/30">
                   <span class="w-14 h-14 rounded-full bg-gold-400/90 text-black flex items-center justify-center text-2xl shadow-lg">▶</span>
                 </div>
@@ -438,7 +443,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           <div class="gold-card rounded-2xl overflow-hidden flex flex-col justify-between group">
-            <img src="wedding.jpg" alt="शादी समारोह" class="w-full h-44 object-cover border-b border-gold-500/35 group-hover:scale-105 transition" />
+            <img src="wedding.jpg" alt="शादी समारोह" loading="lazy" decoding="async" class="w-full h-44 object-cover bg-[#0d0a05] border-b border-gold-500/35 group-hover:scale-105 transition" />
             <div class="p-4 sm:p-5 text-center flex-1 flex flex-col justify-between">
               <div>
                 <h3 class="font-extrabold text-gold-200 text-lg font-hindi">शादी समारोह</h3>
@@ -449,7 +454,7 @@
           </div>
 
           <div class="gold-card rounded-2xl overflow-hidden flex flex-col justify-between group">
-            <img src="birthday.jpg" alt="जन्मदिन पार्टी" class="w-full h-44 object-cover border-b border-gold-500/35 group-hover:scale-105 transition" />
+            <img src="birthday.jpg" alt="जन्मदिन पार्टी" loading="lazy" decoding="async" class="w-full h-44 object-cover bg-[#0d0a05] border-b border-gold-500/35 group-hover:scale-105 transition" />
             <div class="p-4 sm:p-5 text-center flex-1 flex flex-col justify-between">
               <div>
                 <h3 class="font-extrabold text-gold-200 text-lg font-hindi">जन्मदिन पार्टी</h3>
@@ -460,7 +465,7 @@
           </div>
 
           <div class="gold-card rounded-2xl overflow-hidden flex flex-col justify-between group">
-            <img src="stage.jpg" alt="स्टेज शो" class="w-full h-44 object-cover border-b border-gold-500/35 group-hover:scale-105 transition" />
+            <img src="stage.jpg" alt="स्टेज शो" loading="lazy" decoding="async" class="w-full h-44 object-cover bg-[#0d0a05] border-b border-gold-500/35 group-hover:scale-105 transition" />
             <div class="p-4 sm:p-5 text-center flex-1 flex flex-col justify-between">
               <div>
                 <h3 class="font-extrabold text-gold-200 text-lg font-hindi">स्टेज शो</h3>
@@ -471,7 +476,7 @@
           </div>
 
           <div class="gold-card rounded-2xl overflow-hidden flex flex-col justify-between group">
-            <img src="cultural.jpg" alt="सांस्कृतिक कार्यक्रम" class="w-full h-44 object-cover border-b border-gold-500/35 group-hover:scale-105 transition" />
+            <img src="cultural.jpg" alt="सांस्कृतिक कार्यक्रम" loading="lazy" decoding="async" class="w-full h-44 object-cover bg-[#0d0a05] border-b border-gold-500/35 group-hover:scale-105 transition" />
             <div class="p-4 sm:p-5 text-center flex-1 flex flex-col justify-between">
               <div>
                 <h3 class="font-extrabold text-gold-200 text-lg font-hindi">सांस्कृतिक कार्यक्रम</h3>
@@ -552,7 +557,7 @@
       <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
     <div class="max-w-2xl w-full gold-card rounded-2xl overflow-hidden shadow-2xl">
-      <img id="lightboxImg" src="" alt="" class="w-full max-h-[65vh] object-contain bg-black" />
+      <img id="lightboxImg" src="" alt="" decoding="async" class="w-full max-h-[65vh] object-contain bg-black" />
       <div class="p-4 flex items-center justify-between border-t border-gold-500/30 bg-[#0b0905]">
         <div>
           <p id="lightboxTitle" class="font-bold gold-text text-base sm:text-lg font-hindi"></p>
@@ -607,7 +612,7 @@
       if (!grid) return;
       grid.innerHTML = galleryItems.map((item, idx) => `
         <button onclick="openLightbox(${idx})" class="gold-card rounded-2xl overflow-hidden text-left group hover:-translate-y-1">
-          <img src="${item.img}" alt="${item.title}" class="w-full h-36 sm:h-48 object-cover group-hover:scale-105 transition" />
+          <img src="${item.img}" alt="${item.title}" loading="lazy" decoding="async" class="w-full h-36 sm:h-48 object-cover bg-[#0d0a05] group-hover:scale-105 transition" />
           <div class="px-3 py-2.5 text-center border-t border-gold-500/30 bg-[#0b0905]">
             <p class="font-bold text-gold-200 text-xs sm:text-base font-hindi">${item.title}</p>
           </div>
