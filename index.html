@@ -149,7 +149,6 @@
         </div>
       </button>
 
-      <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-1 lg:gap-2">
         <button data-nav="home" onclick="navigateTo('home')" class="nav-link">Home</button>
         <span class="text-gold-500/45 select-none">|</span>
@@ -161,7 +160,6 @@
         <button id="headerPortalBtn" onclick="openPortalOrLogin()" class="ml-3 btn-gold-3d px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold">Login</button>
       </nav>
 
-      <!-- Mobile Buttons -->
       <div class="flex md:hidden items-center gap-2">
         <button id="mobilePortalBtn" onclick="openPortalOrLogin()" class="btn-gold-3d px-3 py-1.5 rounded-full text-xs font-extrabold">Login</button>
         <button onclick="openMobileDrawer()" aria-label="Open Navigation Menu" class="p-2 rounded-xl bg-[#120e07] border border-gold-500/65 text-gold-300">
@@ -346,16 +344,26 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-gold-200 mb-1">शुरुआत की तारीख</label>
-                <input type="date" id="eventDate" required onchange="updateShiftSelector()" class="w-full px-4 py-2.5 rounded-xl bg-[#070604] border border-gold-500/45 text-white"/>
+                <input type="date" id="eventDate" required onchange="updateShiftSelector(); updatePubSetAvailabilityHint();" class="w-full px-4 py-2.5 rounded-xl bg-[#070604] border border-gold-500/45 text-white"/>
               </div>
               <div id="pubEndDateWrap" class="hidden">
                 <label class="block text-xs font-semibold text-gold-200 mb-1">समाप्ति तारीख (वैकल्पिक)</label>
-                <input type="date" id="eventEndDate" class="w-full px-4 py-2.5 rounded-xl bg-[#070604] border border-gold-500/45 text-white"/>
+                <input type="date" id="eventEndDate" onchange="updatePubSetAvailabilityHint()" class="w-full px-4 py-2.5 rounded-xl bg-[#070604] border border-gold-500/45 text-white"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gold-200 mb-1">कितने DJ सेट चाहिए? (कुल 4)</label>
+                <select id="pubDjSets" onchange="updatePubSetAvailabilityHint()" class="w-full px-4 py-2.5 rounded-xl bg-[#070604] border border-gold-500/45 text-white">
+                  <option value="1">1 DJ सेट</option>
+                  <option value="2">2 DJ सेट</option>
+                  <option value="3">3 DJ सेट</option>
+                  <option value="4">4 DJ सेट (सभी)</option>
+                </select>
               </div>
             </div>
+            <p id="pubSetAvailHint" class="text-xs font-bold"></p>
 
             <div id="dynamicShiftBox" class="p-4 rounded-xl bg-[#0c0904] border border-gold-500/35 space-y-2.5"></div>
 
@@ -372,7 +380,7 @@
         </div>
 
         <div class="gold-card rounded-2xl p-6 sm:p-8">
-          <h3 class="text-lg font-extrabold gold-text text-center mb-4 font-hindi">तारीख उपलब्धता जाँचें (प्रतिदिन 4 स्लॉट)</h3>
+          <h3 class="text-lg font-extrabold gold-text text-center mb-4 font-hindi">तारीख उपलब्धता जाँचें (कुल 4 DJ सेट)</h3>
           <div class="flex flex-col sm:flex-row gap-3 items-center justify-center mb-4">
             <input type="date" id="availCheckDate" onchange="renderPublicAvailability()" class="px-4 py-2.5 rounded-xl bg-[#070604] border border-gold-500/50 text-white"/>
             <button type="button" onclick="renderPublicAvailability()" class="btn-gold-3d px-5 py-2.5 rounded-xl font-extrabold text-sm font-hindi">जाँचें</button>
@@ -541,9 +549,10 @@
 
   <script>
     const BUSINESS_PHONE = '919634457498';
+    const TOTAL_DJ_SETS = 4;
     const TODAY = new Date().toISOString().split('T')[0];
     const GALLERY_CATS = ['सभी', 'शादी समारोह', 'जन्मदिन पार्टी', 'स्टेज शो', 'सांस्कृतिक कार्यक्रम', 'डीजे कंसोल', 'आउटडोर लाइटिंग'];
-    const DB_KEY = 'mahadev_dj_full_db_v3';
+    const DB_KEY = 'mahadev_dj_full_db_v4';
 
     function defaultDB() {
       return {
@@ -563,7 +572,7 @@
             id: 'BK-101', name: 'Deepak Mehra', phone: '9897123456',
             eventType: 'लड़के की शादी (3 दिन)', location: 'लोहाघाट',
             startDate: '2027-02-18', endDate: '2027-02-20',
-            status: 'pending', partnerPhone: '',
+            status: 'pending', partnerPhone: '', sets: 1,
             shift: 'Day 1 (2027-02-18) रात - मेहंदी | Day 2 (2027-02-19) दिन - रतेली | Day 3 (2027-02-20) दिन - पार्टी',
             paymentDone: false
           },
@@ -571,7 +580,7 @@
             id: 'BK-102', name: 'Ramesh Joshi', phone: '9412001122',
             eventType: 'लड़की की शादी (1 दिन)', location: 'चंडाक',
             startDate: TODAY, endDate: TODAY,
-            status: 'confirmed', partnerPhone: '9760011223',
+            status: 'confirmed', partnerPhone: '9760011223', sets: 2,
             shift: 'Day 1 (' + TODAY + ') दिन - महिला संगीत | Day 1 (' + TODAY + ') रात - मेहंदी',
             paymentDone: false
           },
@@ -579,7 +588,7 @@
             id: 'BK-103', name: 'Sunil Rawat', phone: '9897009988',
             eventType: 'जन्मदिन पार्टी (1 दिन)', location: 'पिथौरागढ़',
             startDate: '2026-12-10', endDate: '2026-12-10',
-            status: 'confirmed', partnerPhone: '9760011223',
+            status: 'confirmed', partnerPhone: '9760011223', sets: 1,
             shift: 'रात (Night)', paymentDone: true
           }
         ],
@@ -600,9 +609,9 @@
           { title: 'ताज़ा Reel #6 देखें', img: 'lighting.jpg', url: 'https://www.instagram.com/reel/DU3WGEmAVtB/' }
         ],
         notifs: [
-          { id: 'n1', role: 'admin', text: '📩 नई बुकिंग रिक्वेस्ट: Deepak Mehra (लोहाघाट, 2027-02-18)', time: 'आज', read: false },
+          { id: 'n1', role: 'admin', text: '📩 नई बुकिंग रिक्वेस्ट: Deepak Mehra (लोहाघाट, 2027-02-18) • 1 DJ सेट', time: 'आज', read: false },
           { id: 'n2', role: 'admin', text: '👥 नया पार्टनर आवेदन: Rahul Bisht (लोहाघाट)', time: 'आज', read: false },
-          { id: 'n3', role: 'partner', phone: '9760011223', text: '🎧 नई शिफ्ट मिली: Ramesh Joshi (चंडाक, आज)', time: 'आज', read: false },
+          { id: 'n3', role: 'partner', phone: '9760011223', text: '🎧 नई शिफ्ट मिली: Ramesh Joshi (चंडाक, आज) • 2 DJ सेट', time: 'आज', read: false },
           { id: 'n4', role: 'customer', phone: '9897123456', text: '✅ आपकी बुकिंग रिक्वेस्ट प्राप्त हो गई है। Admin समीक्षाधीन है।', time: 'आज', read: false }
         ]
       };
@@ -632,6 +641,41 @@
       const d = new Date(dateStr + 'T00:00:00');
       d.setDate(d.getDate() + days);
       return d.toISOString().split('T')[0];
+    }
+
+    function getBookedSetsOnDate(date) {
+      return DB.bookings
+        .filter(b => b.startDate <= date && b.endDate >= date && b.status !== 'deleted')
+        .reduce((sum, b) => sum + (parseInt(b.sets, 10) || 1), 0);
+    }
+
+    function getMaxBookedSetsInRange(startDate, endDate) {
+      let maxUsed = 0;
+      let cur = startDate;
+      let safety = 0;
+      while (cur <= endDate && safety < 30) {
+        maxUsed = Math.max(maxUsed, getBookedSetsOnDate(cur));
+        cur = addDaysStr(cur, 1);
+        safety++;
+      }
+      return maxUsed;
+    }
+
+    function updatePubSetAvailabilityHint() {
+      const hint = document.getElementById('pubSetAvailHint');
+      if (!hint) return;
+      const type = document.getElementById('eventType').value;
+      const s = document.getElementById('eventDate').value || TODAY;
+      const e = type === 'लड़के की शादी (3 दिन)' ? addDaysStr(s, 2) : (document.getElementById('eventEndDate').value || s);
+      const req = parseInt(document.getElementById('pubDjSets').value, 10) || 1;
+      const free = Math.max(0, TOTAL_DJ_SETS - getMaxBookedSetsInRange(s, e));
+      if (req <= free) {
+        hint.className = 'text-xs font-bold text-emerald-400';
+        hint.textContent = `✅ उपलब्ध: ${s}${e !== s ? ' से ' + e : ''} पर ${free} DJ सेट खाली हैं (कुल ${TOTAL_DJ_SETS})।`;
+      } else {
+        hint.className = 'text-xs font-bold text-red-400';
+        hint.textContent = `⚠️ अनुपलब्ध: चुनी गई तारीख पर केवल ${free} DJ सेट खाली हैं।`;
+      }
     }
 
     function updateShiftSelector() {
@@ -687,6 +731,7 @@
             <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-lg bg-black border border-gold-500/35 cursor-pointer"><input type="radio" name="singleShift" value="दोनों (दिन + रात)" checked> <span>🔁 दोनों</span></label>
           </div>`;
       }
+      updatePubSetAvailabilityHint();
     }
 
     function getSelectedShiftText() {
@@ -834,17 +879,25 @@
       if (!generatedBookingOtp || otp !== generatedBookingOtp) { showToast('⚠️ सही OTP दर्ज करें।'); return; }
       const shiftText = getSelectedShiftText();
       if (!shiftText) { showToast('⚠️ कम से कम 1 शिफ्ट चुनें।'); return; }
+
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
       const eventType = document.getElementById('eventType').value;
       const location = document.getElementById('custLocation').value.trim();
       const startDate = document.getElementById('eventDate').value;
       const endDate = eventType === 'लड़के की शादी (3 दिन)' ? addDaysStr(startDate, 2) : (document.getElementById('eventEndDate').value || startDate);
+      const sets = parseInt(document.getElementById('pubDjSets').value, 10) || 1;
+
+      const freeSets = Math.max(0, TOTAL_DJ_SETS - getMaxBookedSetsInRange(startDate, endDate));
+      if (sets > freeSets) {
+        showToast(`⚠️ इस तारीख पर केवल ${freeSets} DJ सेट खाली हैं। कृपया कम सेट या दूसरी तारीख चुनें।`);
+        return;
+      }
 
       DB.bookings.unshift({
         id: 'BK-' + Date.now().toString().slice(-4),
         name, phone, eventType, location, startDate, endDate,
-        status: 'pending', partnerPhone: '', shift: shiftText, paymentDone: false
+        status: 'pending', partnerPhone: '', sets, shift: shiftText, paymentDone: false
       });
       let cust = DB.customers.find(c => c.phone === phone);
       if (!cust) {
@@ -853,8 +906,8 @@
       } else {
         cust.lastLogin = TODAY; cust.source = 'Booking';
       }
-      addNotif('admin', `📩 नई बुकिंग: ${name} (${location}, ${startDate}) — ${eventType} | ${shiftText}`);
-      addNotif('customer', `✅ आपकी बुकिंग (${eventType}, ${startDate}) प्राप्त हो गई है।`, phone);
+      addNotif('admin', `📩 नई बुकिंग: ${name} (${location}, ${startDate}) — ${eventType} • 🎧 ${sets} DJ सेट | ${shiftText}`);
+      addNotif('customer', `✅ आपकी बुकिंग (${eventType}, ${startDate}) • ${sets} DJ सेट प्राप्त हो गई है।`, phone);
       saveDB();
 
       setSession({ role: 'customer', phone: cust.phone, name: cust.name });
@@ -863,6 +916,7 @@
       document.getElementById('bookingForm').reset();
       document.getElementById('eventDate').value = TODAY;
       updateShiftSelector();
+      renderPublicAvailability();
       generatedBookingOtp = '';
       document.getElementById('bookingOtpHint').textContent = '';
     }
@@ -870,11 +924,11 @@
     function renderPublicAvailability() {
       const date = document.getElementById('availCheckDate').value || TODAY;
       const res = document.getElementById('publicAvailResult'); if (!res) return;
-      const booked = DB.bookings.filter(b => b.startDate <= date && b.endDate >= date && b.status !== 'deleted').length;
+      const bookedSets = getBookedSetsOnDate(date);
       let html = '';
-      for (let i = 1; i <= 4; i++) {
-        const isBooked = i <= booked;
-        html += `<div class="p-3 rounded-xl border ${isBooked ? 'bg-red-900/30 border-red-500/50 text-red-300' : 'bg-emerald-900/30 border-emerald-500/50 text-emerald-300'} text-xs font-bold">स्लॉट ${i}<br>${isBooked ? '🔴 बुक' : '🟢 खाली'}</div>`;
+      for (let i = 1; i <= TOTAL_DJ_SETS; i++) {
+        const isBooked = i <= bookedSets;
+        html += `<div class="p-3 rounded-xl border ${isBooked ? 'bg-red-900/30 border-red-500/50 text-red-300' : 'bg-emerald-900/30 border-emerald-500/50 text-emerald-300'} text-xs font-bold">DJ सेट ${i}<br>${isBooked ? '🔴 बुक' : '🟢 खाली'}</div>`;
       }
       res.innerHTML = html;
     }
@@ -946,7 +1000,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <button onclick="switchAdminTab('requests')" class="gold-card rounded-2xl p-4 text-center"><div class="text-2xl">📩</div><p class="text-xs font-bold gold-text mt-1">बुकिंग रिक्वेस्ट</p></button>
             <button onclick="switchAdminTab('addbooking')" class="gold-card rounded-2xl p-4 text-center"><div class="text-2xl">➕</div><p class="text-xs font-bold gold-text mt-1">नई बुकिंग जोड़ें</p></button>
-            <button onclick="switchAdminTab('slots')" class="gold-card rounded-2xl p-4 text-center"><div class="text-2xl">📆</div><p class="text-xs font-bold gold-text mt-1">तारीख स्लॉट (4/दिन)</p></button>
+            <button onclick="switchAdminTab('slots')" class="gold-card rounded-2xl p-4 text-center"><div class="text-2xl">📆</div><p class="text-xs font-bold gold-text mt-1">4 DJ सेट स्लॉट</p></button>
             <button onclick="switchAdminTab('records')" class="gold-card rounded-2xl p-4 text-center"><div class="text-2xl">📋</div><p class="text-xs font-bold gold-text mt-1">रिकॉर्ड</p></button>
             <button onclick="switchAdminTab('payments')" class="gold-card rounded-2xl p-4 text-center"><div class="text-2xl">✅</div><p class="text-xs font-bold gold-text mt-1">डेटा व हिसाब</p></button>
             <button onclick="switchAdminTab('team')" class="gold-card rounded-2xl p-4 text-center"><div class="text-2xl">👥</div><p class="text-xs font-bold gold-text mt-1">पार्टनर / एडमिन</p></button>
@@ -957,7 +1011,10 @@
         const pending = DB.bookings.filter(b => b.status === 'pending');
         body.innerHTML = `<h3 class="text-base font-extrabold gold-text">📩 बुकिंग रिक्वेस्ट (${pending.length})</h3>` + (pending.map(b => `
           <div class="gold-card rounded-xl p-4 space-y-2 text-xs">
-            <p class="font-bold text-white">${b.name} (${b.phone}) • ${b.location}</p>
+            <div class="flex justify-between items-start gap-2">
+              <p class="font-bold text-white">${b.name} (${b.phone}) • ${b.location}</p>
+              <span class="px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-bold">🎧 ${b.sets || 1} DJ सेट</span>
+            </div>
             <p class="text-gold-200">${b.eventType} | ${b.startDate} → ${b.endDate}</p>
             <p class="text-slate-300">शिफ्ट: ${b.shift}</p>
             <div class="flex gap-2">
@@ -967,7 +1024,7 @@
           </div>`).join('') || '<p class="text-xs text-slate-400">कोई पेंडिंग रिक्वेस्ट नहीं है।</p>');
       } else if (tab === 'slots') {
         body.innerHTML = `
-          <h3 class="text-base font-extrabold gold-text">📆 तारीख स्लॉट (प्रतिदिन 4 स्लॉट)</h3>
+          <h3 class="text-base font-extrabold gold-text">📆 तारीख स्लॉट (कुल 4 DJ सेट)</h3>
           <input type="date" id="admSlotDate" value="${TODAY}" onchange="renderAdminSlots()" class="px-3 py-2 rounded-xl bg-[#0d0a05] border border-gold-500/50 text-white text-sm"/>
           <div id="admSlotList" class="space-y-2"></div>`;
         renderAdminSlots();
@@ -978,8 +1035,8 @@
             ${['all','completed','live','upcoming'].map(st => `<button onclick="recordFilterStatus='${st}';switchAdminTab('records')" class="px-3 py-1 rounded-full border ${recordFilterStatus===st?'btn-gold-3d':'bg-[#120e07] text-gold-200 border-gold-500/40'}">${st==='all'?'सभी':st==='completed'?'✅ पूरे हुए':st==='live'?'🔴 लाइव':'📅 आने वाले'}</button>`).join('')}
           </div>
           <div class="overflow-x-auto gold-card rounded-xl">
-            <table class="w-full text-left text-xs min-w-[650px]">
-              <thead class="bg-gold-500/20 text-gold-200"><tr><th class="p-2">तारीख</th><th class="p-2">इवेंट</th><th class="p-2">कहाँ</th><th class="p-2">पार्टनर / शिफ्ट</th><th class="p-2">स्थिति</th><th class="p-2">पेमेंट</th></tr></thead>
+            <table class="w-full text-left text-xs min-w-[680px]">
+              <thead class="bg-gold-500/20 text-gold-200"><tr><th class="p-2">तारीख</th><th class="p-2">इवेंट</th><th class="p-2">कहाँ</th><th class="p-2">सेट</th><th class="p-2">पार्टनर / शिफ्ट</th><th class="p-2">स्थिति</th><th class="p-2">पेमेंट</th></tr></thead>
               <tbody class="divide-y divide-gold-500/20">
                 ${DB.bookings.filter(b => recordFilterStatus === 'all' || getBookingTimeState(b) === recordFilterStatus).map(b => {
                   const pr = DB.partners.find(p => p.phone === b.partnerPhone);
@@ -988,6 +1045,7 @@
                     <td class="p-2">${b.startDate}${b.endDate!==b.startDate?' → '+b.endDate:''}</td>
                     <td class="p-2 font-bold text-white">${b.name}<br><span class="text-[10px] text-slate-400">${b.eventType}</span></td>
                     <td class="p-2">${b.location}</td>
+                    <td class="p-2 text-gold-300 font-bold">🎧 ${b.sets || 1}</td>
                     <td class="p-2">${pr?pr.name:'बिना पार्टनर'}<br><span class="text-[10px] text-gold-200">${b.shift}</span></td>
                     <td class="p-2">${st==='completed'?'✅ पूरी हुई':st==='live'?'🔴 लाइव':'📅 आने वाली'}</td>
                     <td class="p-2"><button onclick="togglePayment('${b.id}','records')" class="px-2 py-1 rounded text-[10px] font-bold ${b.paymentDone?'bg-emerald-500/20 text-emerald-300':'bg-amber-500/20 text-amber-300'}">${b.paymentDone?'✅ Done':'⏳ Pending'}</button></td>
@@ -1002,12 +1060,12 @@
             ${DB.partners.map(p => `<option value="${p.phone}" ${recordFilterPartner===p.phone?'selected':''}>${p.name}</option>`).join('')}
           </select>
           <div class="overflow-x-auto gold-card rounded-xl">
-            <table class="w-full text-left text-xs min-w-[550px]">
-              <thead class="bg-gold-500/20 text-gold-200"><tr><th class="p-2">तारीख</th><th class="p-2">पार्टनर</th><th class="p-2">शिफ्ट</th><th class="p-2">इवेंट</th><th class="p-2">स्थान</th><th class="p-2">पेमेंट</th></tr></thead>
+            <table class="w-full text-left text-xs min-w-[580px]">
+              <thead class="bg-gold-500/20 text-gold-200"><tr><th class="p-2">तारीख</th><th class="p-2">पार्टनर</th><th class="p-2">सेट</th><th class="p-2">शिफ्ट</th><th class="p-2">इवेंट</th><th class="p-2">स्थान</th><th class="p-2">पेमेंट</th></tr></thead>
               <tbody class="divide-y divide-gold-500/20">
                 ${DB.bookings.filter(b => recordFilterPartner === 'all' || b.partnerPhone === recordFilterPartner).map(b => {
                   const pr = DB.partners.find(p => p.phone === b.partnerPhone);
-                  return `<tr><td class="p-2">${b.startDate}</td><td class="p-2">${pr?pr.name:'—'}</td><td class="p-2 text-[10px]">${b.shift}</td><td class="p-2">${b.name}</td><td class="p-2">${b.location}</td><td class="p-2">${b.paymentDone?'✅ Done':'⏳ Pending'}</td></tr>`;
+                  return `<tr><td class="p-2">${b.startDate}</td><td class="p-2">${pr?pr.name:'—'}</td><td class="p-2">🎧 ${b.sets || 1}</td><td class="p-2 text-[10px]">${b.shift}</td><td class="p-2">${b.name}</td><td class="p-2">${b.location}</td><td class="p-2">${b.paymentDone?'✅ Done':'⏳ Pending'}</td></tr>`;
                 }).join('')}
               </tbody>
             </table>
@@ -1023,7 +1081,7 @@
         body.innerHTML = `<h3 class="text-base font-extrabold gold-text">✅ डेटा व हिसाब (Payment Status Only)</h3>` +
           DB.bookings.map(b => `
             <div class="gold-card rounded-xl p-3 flex items-center justify-between gap-2">
-              <div><p class="font-bold text-sm text-white">${b.name}</p><p class="text-[11px] text-slate-400">${b.startDate} • ${b.location}</p></div>
+              <div><p class="font-bold text-sm text-white">${b.name} <span class="text-xs text-gold-300">(🎧 ${b.sets || 1})</span></p><p class="text-[11px] text-slate-400">${b.startDate} • ${b.location}</p></div>
               <button onclick="togglePayment('${b.id}','payments')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${b.paymentDone?'bg-emerald-600/30 border border-emerald-400 text-emerald-300':'bg-amber-600/30 border border-amber-400 text-amber-300'}">${b.paymentDone?'✅ Payment Done':'⏳ Payment Pending'}</button>
             </div>`).join('');
       } else if (tab === 'gallery') {
@@ -1044,54 +1102,206 @@
       } else if (tab === 'team') {
         body.innerHTML = `
           <h3 class="text-base font-extrabold gold-text">👥 पार्टनर व एडमिन प्रबंधन</h3>
-          <form onsubmit="createTeamMember(event,'partner')" class="gold-card rounded-xl p-3 space-y-2">
-            <p class="text-xs font-bold text-gold-200">➕ नया पार्टनर बनाएँ</p>
+          <form onsubmit="createTeamMember(event,'partner')" class="gold-card rounded-xl p-4 space-y-2.5">
+            <p class="text-xs font-bold text-gold-200">➕ नया DJ Partner जोड़ें</p>
             <div class="grid grid-cols-2 gap-2">
-              <input id="npName" required placeholder="नाम" class="px-2 py-1.5 rounded bg-black border border-gold-500/40 text-xs text-white"/>
-              <input id="npPhone" required maxlength="10" placeholder="मोबाइल" class="px-2 py-1.5 rounded bg-black border border-gold-500/40 text-xs text-white"/>
-              <input id="npArea" placeholder="एरिया" class="px-2 py-1.5 rounded bg-black border border-gold-500/40 text-xs text-white"/>
-              <input id="npPass" required placeholder="PIN" class="px-2 py-1.5 rounded bg-black border border-gold-500/40 text-xs text-white"/>
+              <input id="npName" required placeholder="पूरा नाम" class="px-3 py-2 rounded-lg bg-black border border-gold-500/40 text-xs text-white"/>
+              <input id="npPhone" required maxlength="10" placeholder="10 अंक मोबाइल" class="px-3 py-2 rounded-lg bg-black border border-gold-500/40 text-xs text-white"/>
+              <input id="npArea" placeholder="एरिया / शहर" class="px-3 py-2 rounded-lg bg-black border border-gold-500/40 text-xs text-white"/>
+              <input id="npPass" required placeholder="लॉगिन PIN" class="px-3 py-2 rounded-lg bg-black border border-gold-500/40 text-xs text-white"/>
             </div>
-            <button type="submit" class="btn-gold-3d w-full py-1.5 rounded text-xs font-bold">पार्टनर जोड़ें</button>
+            <button type="submit" class="btn-gold-3d w-full py-2 rounded-lg text-xs font-extrabold">➕ पार्टनर जोड़ें</button>
           </form>
-          <div class="space-y-2">${DB.partners.map(p => `
-            <div class="gold-card rounded-xl p-3 flex items-center justify-between text-xs">
-              <div><p class="font-bold text-white">${p.name} (${p.phone})</p><p class="text-[10px] text-slate-400">${p.area}</p></div>
-              ${p.approved ? '<span class="text-emerald-400 font-bold">Approved</span>' : `<button onclick="approvePartner('${p.phone}')" class="btn-whatsapp-3d px-3 py-1 rounded text-white text-[10px] font-bold">Approve</button>`}
-            </div>`).join('')}</div>`;
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-gold-300">🎧 सभी DJ Partners (${DB.partners.length})</p>
+            ${DB.partners.map(p => `
+              <div class="gold-card rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                <div><p class="font-bold text-white">${p.name} <span class="text-slate-400">(${p.phone})</span></p><p class="text-[10px] text-slate-400">${p.area || '—'} • ${p.approved ? '✅ Approved' : '⏳ Pending'}</p></div>
+                <div class="flex items-center gap-1.5">
+                  ${p.approved ? '' : `<button onclick="approvePartner('${p.phone}')" class="btn-whatsapp-3d px-2.5 py-1 rounded text-white text-[10px] font-bold">Approve</button>`}
+                  <button onclick="removeTeamMember('partner','${p.phone}')" class="px-2.5 py-1 rounded bg-red-600/30 border border-red-500/50 text-red-300 text-[10px] font-bold">🗑 हटाएँ</button>
+                </div>
+              </div>`).join('') || '<p class="text-xs text-slate-400">कोई पार्टनर नहीं है।</p>'}
+          </div>
+          <form onsubmit="createTeamMember(event,'admin')" class="gold-card rounded-xl p-4 space-y-2.5 mt-4">
+            <p class="text-xs font-bold text-gold-200">➕ नया Admin जोड़ें</p>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="naName" required placeholder="एडमिन का नाम" class="px-3 py-2 rounded-lg bg-black border border-gold-500/40 text-xs text-white"/>
+              <input id="naPhone" required maxlength="10" placeholder="10 अंक मोबाइल" class="px-3 py-2 rounded-lg bg-black border border-gold-500/40 text-xs text-white"/>
+              <input id="naArea" placeholder="एरिया / शहर" class="px-3 py-2 rounded-lg bg-black border border-gold-500/40 text-xs text-white"/>
+              <input id="naPass" required placeholder="पासवर्ड" class="px-3 py-2 rounded-lg bg-black border border-gold-500/40 text-xs text-white"/>
+            </div>
+            <button type="submit" class="btn-gold-3d w-full py-2 rounded-lg text-xs font-extrabold">➕ एडमिन जोड़ें</button>
+          </form>
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-gold-300">🛡 सभी Admins (${DB.admins.length})</p>
+            ${DB.admins.map(a => `
+              <div class="gold-card rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                <div><p class="font-bold text-white">${a.name} <span class="text-slate-400">(${a.phone})</span></p><p class="text-[10px] text-slate-400">${a.area || '—'}</p></div>
+                ${a.superAdmin ? `<span class="text-[10px] px-2 py-1 rounded bg-gold-500/20 text-gold-300 font-bold">🔒 Super Admin</span>` : `<button onclick="removeTeamMember('admin','${a.phone}')" class="px-2.5 py-1 rounded bg-red-600/30 border border-red-500/50 text-red-300 text-[10px] font-bold">🗑 हटाएँ</button>`}
+              </div>`).join('')}
+          </div>`;
       } else if (tab === 'notifs') {
         renderNotifList('admin', '', body);
       } else if (tab === 'profile') {
         renderProfileForm('admin', body);
       } else if (tab === 'addbooking') {
         body.innerHTML = `
-          <h3 class="text-base font-extrabold gold-text">➕ ऑफ़लाइन बुकिंग जोड़ें</h3>
-          <form onsubmit="addAdminBooking(event)" class="gold-card rounded-xl p-4 space-y-2">
-            <input id="abName" required placeholder="ग्राहक का नाम" class="w-full px-3 py-2 rounded bg-black border border-gold-500/40 text-xs text-white"/>
-            <input id="abPhone" required maxlength="10" placeholder="मोबाइल नंबर" class="w-full px-3 py-2 rounded bg-black border border-gold-500/40 text-xs text-white"/>
-            <input id="abLoc" required placeholder="स्थान" class="w-full px-3 py-2 rounded bg-black border border-gold-500/40 text-xs text-white"/>
-            <input id="abDate" type="date" required value="${TODAY}" class="w-full px-3 py-2 rounded bg-black border border-gold-500/40 text-xs text-white"/>
-            <button type="submit" class="btn-whatsapp-3d w-full py-2.5 rounded-lg text-white font-bold text-xs">बुकिंग सेव करें</button>
+          <h3 class="text-base font-extrabold gold-text">➕ नई बुकिंग जोड़ें (Offline Booking Form)</h3>
+          <form onsubmit="addAdminBooking(event)" class="gold-card rounded-2xl p-4 sm:p-5 space-y-3 font-hindi">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs text-gold-200 mb-1">ग्राहक का पूरा नाम</label><input id="abName" required placeholder="पूरा नाम लिखें" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs"/></div>
+              <div><label class="block text-xs text-gold-200 mb-1">मोबाइल नंबर (10 अंक)</label><input id="abPhone" required maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs"/></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gold-200 mb-1">इवेंट का प्रकार</label>
+                <select id="abEventType" onchange="updateAdminShiftSelector()" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs">
+                  <option value="लड़के की शादी (3 दिन)">लड़के की शादी (3 दिन)</option>
+                  <option value="लड़की की शादी (1 दिन)">लड़की की शादी (1 दिन)</option>
+                  <option value="जन्मदिन पार्टी (1 दिन)">जन्मदिन पार्टी (1 दिन)</option>
+                  <option value="वेडिंग एनिवर्सरी (1 दिन)">वेडिंग एनिवर्सरी (1 दिन)</option>
+                  <option value="अन्य इवेंट (Any Event)">अन्य इवेंट (Any Event)</option>
+                </select>
+              </div>
+              <div><label class="block text-xs text-gold-200 mb-1">स्थान / गाँव / शहर</label><input id="abLoc" required placeholder="जैसे: चंडाक, लोहाघाट, पिथौरागढ़" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs"/></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block text-xs text-gold-200 mb-1">शुरुआत की तारीख</label><input id="abDate" type="date" required value="${TODAY}" onchange="updateAdminShiftSelector()" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs"/></div>
+              <div id="abEndDateWrap" class="hidden"><label class="block text-xs text-gold-200 mb-1">समाप्ति तारीख</label><input id="abEndDate" type="date" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs"/></div>
+              <div>
+                <label class="block text-xs text-gold-200 mb-1">DJ सेट (कुल 4)</label>
+                <select id="abDjSets" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs">
+                  <option value="1">1 DJ सेट</option><option value="2">2 DJ सेट</option><option value="3">3 DJ सेट</option><option value="4">4 DJ सेट</option>
+                </select>
+              </div>
+            </div>
+            <div id="abDynamicShiftBox" class="p-3 rounded-xl bg-[#0c0904] border border-gold-500/35 space-y-2"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gold-200 mb-1">DJ Partner Assign करें</label>
+                <select id="abPartner" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs">
+                  <option value="">अभी बिना पार्टनर के सेव करें</option>
+                  ${DB.partners.filter(p => p.approved).map(p => `<option value="${p.phone}">${p.name} (${p.area || p.phone})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-gold-200 mb-1">पेमेंट स्टेटस</label>
+                <select id="abPayment" class="w-full px-3 py-2 rounded-xl bg-black border border-gold-500/45 text-white text-xs">
+                  <option value="false">⏳ Payment Pending</option>
+                  <option value="true">✅ Payment Done</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-whatsapp-3d w-full py-2.5 rounded-xl text-white font-extrabold text-sm">✅ बुकिंग सेव करें</button>
           </form>`;
+        updateAdminShiftSelector();
       }
+    }
+
+    function updateAdminShiftSelector() {
+      const type = document.getElementById('abEventType').value;
+      const startDate = document.getElementById('abDate').value || TODAY;
+      const endWrap = document.getElementById('abEndDateWrap');
+      const box = document.getElementById('abDynamicShiftBox');
+      if (!box) return;
+      endWrap.classList.toggle('hidden', type !== 'अन्य इवेंट (Any Event)');
+
+      if (type === 'लड़के की शादी (3 दिन)') {
+        const d1 = startDate, d2 = addDaysStr(startDate, 1), d3 = addDaysStr(startDate, 2);
+        box.innerHTML = `
+          <p class="text-xs font-bold text-gold-300">📅 लड़के की शादी — प्रोग्राम व शिफ्ट चुनें:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-black border border-gold-500/35"><input type="checkbox" name="abShiftCheck" value="Day 1 (${d1}) दिन - महिला संगीत"><span><b>1st Day दिन</b> — महिला संगीत</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-black border border-gold-500/35"><input type="checkbox" name="abShiftCheck" value="Day 1 (${d1}) रात - मेहंदी" checked><span><b>1st Day रात</b> — मेहंदी</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-black border border-gold-500/35"><input type="checkbox" name="abShiftCheck" value="Day 2 (${d2}) दिन - रतेली" checked><span><b>2nd Day दिन</b> — रतेली</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-black border border-gold-500/35"><input type="checkbox" name="abShiftCheck" value="Day 3 (${d3}) दिन - पार्टी" checked><span><b>3rd Day दिन</b> — पार्टी</span></label>
+          </div>`;
+      } else if (type === 'लड़की की शादी (1 दिन)') {
+        const d1 = startDate;
+        box.innerHTML = `
+          <p class="text-xs font-bold text-gold-300">📅 लड़की की शादी — प्रोग्राम व शिफ्ट चुनें:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-black border border-gold-500/35"><input type="checkbox" name="abShiftCheck" value="Day 1 (${d1}) दिन - महिला संगीत" checked><span><b>1st Day दिन</b> — महिला संगीत</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-black border border-gold-500/35"><input type="checkbox" name="abShiftCheck" value="Day 1 (${d1}) रात - मेहंदी" checked><span><b>1st Day रात</b> — मेहंदी</span></label>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <p class="text-xs font-bold text-gold-300">⏰ शिफ्ट चुनें (दिन / रात / दोनों):</p>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <label class="flex items-center justify-center gap-1 p-2 rounded-lg bg-black border border-gold-500/35"><input type="radio" name="abSingleShift" value="दिन (Day)"> <span>☀️ दिन</span></label>
+            <label class="flex items-center justify-center gap-1 p-2 rounded-lg bg-black border border-gold-500/35"><input type="radio" name="abSingleShift" value="रात (Night)"> <span>🌙 रात</span></label>
+            <label class="flex items-center justify-center gap-1 p-2 rounded-lg bg-black border border-gold-500/35"><input type="radio" name="abSingleShift" value="दोनों (दिन + रात)" checked> <span>🔁 दोनों</span></label>
+          </div>`;
+      }
+    }
+
+    function addAdminBooking(e) {
+      e.preventDefault();
+      const type = document.getElementById('abEventType').value;
+      let shiftText = '';
+      if (type === 'लड़के की शादी (3 दिन)' || type === 'लड़की की शादी (1 दिन)') {
+        shiftText = Array.from(document.querySelectorAll('input[name="abShiftCheck"]:checked')).map(el => el.value).join(' | ');
+      } else {
+        const r = document.querySelector('input[name="abSingleShift"]:checked');
+        shiftText = r ? r.value : 'दोनों (दिन + रात)';
+      }
+      if (!shiftText) { showToast('⚠️ कम से कम 1 शिफ्ट चुनें।'); return; }
+
+      const name = document.getElementById('abName').value.trim();
+      const phone = document.getElementById('abPhone').value.trim();
+      const location = document.getElementById('abLoc').value.trim();
+      const startDate = document.getElementById('abDate').value;
+      const endDate = type === 'लड़के की शादी (3 दिन)' ? addDaysStr(startDate, 2) : (document.getElementById('abEndDate').value || startDate);
+      const sets = parseInt(document.getElementById('abDjSets').value, 10) || 1;
+      const partnerPhone = document.getElementById('abPartner').value;
+      const paymentDone = document.getElementById('abPayment').value === 'true';
+
+      const freeSets = Math.max(0, TOTAL_DJ_SETS - getMaxBookedSetsInRange(startDate, endDate));
+      if (sets > freeSets) {
+        showToast(`⚠️ इस तारीख पर केवल ${freeSets} DJ सेट खाली हैं।`);
+        return;
+      }
+
+      DB.bookings.unshift({
+        id: 'BK-' + Date.now().toString().slice(-4),
+        name, phone, eventType: type, location, startDate, endDate,
+        status: 'confirmed', partnerPhone, sets, shift: shiftText, paymentDone
+      });
+      if (partnerPhone) {
+        addNotif('partner', `🎧 नई ऑफ़लाइन शिफ्ट: ${name} (${location}, ${startDate}) • ${sets} DJ सेट — ${shiftText}`, partnerPhone);
+      }
+      saveDB(); showToast('✅ बुकिंग सेव हो गई!'); switchAdminTab('slots');
     }
 
     function renderAdminSlots() {
       const d = document.getElementById('admSlotDate').value || TODAY;
-      const list = DB.bookings.filter(b => b.startDate <= d && b.endDate >= d && b.status !== 'deleted');
+      const bookingsOnDate = DB.bookings.filter(b => b.startDate <= d && b.endDate >= d && b.status !== 'deleted');
+      const expandedSlots = [];
+      bookingsOnDate.forEach(b => {
+        const count = parseInt(b.sets, 10) || 1;
+        for (let s = 1; s <= count; s++) {
+          expandedSlots.push({ booking: b, setNum: s, totalInBooking: count });
+        }
+      });
+
       let html = '';
-      for (let i = 0; i < 4; i++) {
-        const b = list[i];
-        if (b) {
+      for (let i = 0; i < TOTAL_DJ_SETS; i++) {
+        const slot = expandedSlots[i];
+        if (slot) {
+          const b = slot.booking;
           html += `<div class="gold-card rounded-xl p-3 flex justify-between items-center text-xs gap-2">
-            <div><p class="font-bold text-white">स्लॉट ${i+1}: ${b.name} (${b.location})</p><p class="text-[10px] text-gold-200">${b.shift}</p></div>
+            <div>
+              <p class="font-bold text-white">🔴 DJ सेट ${i+1}: ${b.name} (${b.location}) <span class="text-gold-300">[सेट ${slot.setNum}/${slot.totalInBooking}]</span></p>
+              <p class="text-[10px] text-gold-200">${b.shift}</p>
+            </div>
             <select onchange="assignPartnerToBooking('${b.id}',this.value)" class="px-2 py-1 rounded bg-black border border-gold-500/50 text-[10px] text-white">
               <option value="">पार्टनर</option>
               ${DB.partners.filter(p=>p.approved).map(p=>`<option value="${p.phone}" ${b.partnerPhone===p.phone?'selected':''}>${p.name}</option>`).join('')}
             </select>
           </div>`;
         } else {
-          html += `<div class="p-3 rounded-xl border border-emerald-500/40 bg-emerald-900/20 text-emerald-300 text-xs font-bold">🟢 स्लॉट ${i+1}: खाली (उपलब्ध)</div>`;
+          html += `<div class="p-3 rounded-xl border border-emerald-500/40 bg-emerald-900/20 text-emerald-300 text-xs font-bold">🟢 DJ सेट ${i+1}: खाली (उपलब्ध)</div>`;
         }
       }
       document.getElementById('admSlotList').innerHTML = html;
@@ -1115,7 +1325,7 @@
       b.partnerPhone = phone; b.status = 'confirmed'; saveDB();
       const pr = DB.partners.find(p => p.phone === phone);
       if (pr) {
-        addNotif('partner', `🎧 नई शिफ्ट: ${b.name} (${b.location}, ${b.startDate}) — ${b.shift}`, phone);
+        addNotif('partner', `🎧 नई शिफ्ट: ${b.name} (${b.location}, ${b.startDate}) • ${b.sets || 1} DJ सेट — ${b.shift}`, phone);
         addNotif('customer', `🎧 आपकी बुकिंग के लिए DJ Partner (${pr.name}) नियुक्त किए गए हैं।`, b.phone);
         showToast(`📲 WhatsApp Alert sent to ${pr.name}!`);
       }
@@ -1136,34 +1346,39 @@
       showToast('✅ गैलरी में नया आइटम जुड़ गया!');
     }
     function deleteGalleryItem(id) { DB.gallery = DB.gallery.filter(g => g.id !== id || g.locked); saveDB(); renderGallery(); switchAdminTab('gallery'); }
-    function createTeamMember(e) {
+
+    function createTeamMember(e, role) {
       e.preventDefault();
-      DB.partners.push({
-        name: document.getElementById('npName').value.trim(),
-        phone: document.getElementById('npPhone').value.trim(),
-        area: document.getElementById('npArea').value.trim(),
-        pass: document.getElementById('npPass').value.trim(),
-        approved: true
-      });
-      saveDB(); switchAdminTab('team'); showToast('✅ नया पार्टनर जुड़ गया!');
+      if (role === 'partner') {
+        const phone = document.getElementById('npPhone').value.trim();
+        if (DB.partners.some(p => p.phone === phone)) { showToast('⚠️ यह नंबर पहले से Partner है।'); return; }
+        DB.partners.push({ name: document.getElementById('npName').value.trim(), phone, area: document.getElementById('npArea').value.trim(), pass: document.getElementById('npPass').value.trim(), approved: true });
+        showToast('✅ नया DJ Partner जुड़ गया!');
+      } else {
+        const phone = document.getElementById('naPhone').value.trim();
+        if (DB.admins.some(a => a.phone === phone)) { showToast('⚠️ यह नंबर पहले से Admin है।'); return; }
+        DB.admins.push({ name: document.getElementById('naName').value.trim(), phone, area: document.getElementById('naArea').value.trim(), pass: document.getElementById('naPass').value.trim(), superAdmin: false });
+        showToast('✅ नया Admin जुड़ गया!');
+      }
+      saveDB(); switchAdminTab('team');
     }
+
+    function removeTeamMember(role, phone) {
+      if (role === 'partner') {
+        DB.partners = DB.partners.filter(p => p.phone !== phone);
+        showToast('🗑 पार्टनर हटा दिया गया।');
+      } else {
+        const target = DB.admins.find(a => a.phone === phone);
+        if (target && target.superAdmin) { showToast('🔒 Super Admin को नहीं हटाया जा सकता।'); return; }
+        DB.admins = DB.admins.filter(a => a.phone !== phone);
+        showToast('🗑 एडमिन हटा दिया गया।');
+      }
+      saveDB(); switchAdminTab('team');
+    }
+
     function approvePartner(phone) {
       const p = DB.partners.find(x => x.phone === phone);
       if (p) { p.approved = true; saveDB(); addNotif('partner', '🎉 आपकी पार्टनर प्रोफ़ाइल Approve हो गई है!', phone); switchAdminTab('team'); }
-    }
-    function addAdminBooking(e) {
-      e.preventDefault();
-      const d = document.getElementById('abDate').value;
-      DB.bookings.unshift({
-        id: 'BK-' + Date.now().toString().slice(-4),
-        name: document.getElementById('abName').value.trim(),
-        phone: document.getElementById('abPhone').value.trim(),
-        eventType: 'ऑफ़लाइन बुकिंग',
-        location: document.getElementById('abLoc').value.trim(),
-        startDate: d, endDate: d,
-        status: 'confirmed', partnerPhone: '', shift: 'दोनों (दिन + रात)', paymentDone: false
-      });
-      saveDB(); showToast('✅ ऑफ़लाइन बुकिंग सेव हो गई!'); switchAdminTab('slots');
     }
 
     // ================= PARTNER DASHBOARD =================
@@ -1196,14 +1411,14 @@
           <div class="flex gap-1.5 text-xs">${['all','upcoming','completed'].map(f=>`<button onclick="partnerShiftFilter='${f}';switchPartnerTab('shifts')" class="px-3 py-1 rounded-full border ${partnerShiftFilter===f?'btn-gold-3d':'bg-[#120e07] text-gold-200 border-gold-500/40'}">${f==='all'?'सभी':f==='upcoming'?'आने वाली':'पूरी हुई'}</button>`).join('')}</div>` +
           (myShifts.filter(s => partnerShiftFilter === 'all' || getBookingTimeState(s) === partnerShiftFilter).map(s => `
             <div class="gold-card rounded-xl p-4 space-y-1 text-xs">
-              <div class="flex justify-between"><p class="font-bold text-white">${s.name} • ${s.location}</p><span class="${s.paymentDone?'text-emerald-400':'text-amber-400'} font-bold">${s.paymentDone?'✅ Done':'⏳ Pending'}</span></div>
+              <div class="flex justify-between"><p class="font-bold text-white">${s.name} • ${s.location} <span class="text-gold-300">(🎧 ${s.sets || 1})</span></p><span class="${s.paymentDone?'text-emerald-400':'text-amber-400'} font-bold">${s.paymentDone?'✅ Done':'⏳ Pending'}</span></div>
               <p class="text-gold-200">${s.startDate} • ${s.shift}</p>
             </div>`).join('') || '<p class="text-xs text-slate-400">कोई शिफ्ट नहीं मिली।</p>');
       } else if (tab === 'gigs') {
         const openGigs = DB.bookings.filter(b => !b.partnerPhone && b.status !== 'deleted');
         body.innerHTML = `<h3 class="text-base font-extrabold gold-text">➕ नई उपलब्ध बुकिंग</h3>` + (openGigs.map(g => `
           <div class="gold-card rounded-xl p-3 flex justify-between items-center text-xs gap-2">
-            <div><p class="font-bold text-white">${g.eventType} • ${g.location}</p><p class="text-slate-400">${g.startDate} • ${g.shift}</p></div>
+            <div><p class="font-bold text-white">${g.eventType} • ${g.location} <span class="text-gold-300">(🎧 ${g.sets || 1})</span></p><p class="text-slate-400">${g.startDate} • ${g.shift}</p></div>
             <button onclick="addNotif('admin','🎧 पार्टनर ${SESSION.name} ने ${g.name} (${g.startDate}) बुकिंग के लिए आवेदन किया है।');showToast('✅ Admin को सूचना भेजी गई!');" class="btn-gold-3d px-3 py-1.5 rounded-lg font-bold text-[10px]">आवेदन करें</button>
           </div>`).join('') || '<p class="text-xs text-slate-400">अभी कोई खाली बुकिंग नहीं है।</p>');
       } else if (tab === 'reels') {
@@ -1244,7 +1459,7 @@
       } else if (tab === 'bookings' || tab === 'status' || tab === 'payments') {
         body.innerHTML = mine.map(b => `
           <div class="gold-card rounded-xl p-4 space-y-1 text-xs">
-            <div class="flex justify-between"><p class="font-bold text-white">${b.eventType}</p><span class="font-bold ${b.status==='confirmed'?'text-emerald-400':'text-amber-400'}">${b.status==='confirmed'?'✅ Confirmed':'⏳ Pending'}</span></div>
+            <div class="flex justify-between"><p class="font-bold text-white">${b.eventType} <span class="text-gold-300">(🎧 ${b.sets || 1})</span></p><span class="font-bold ${b.status==='confirmed'?'text-emerald-400':'text-amber-400'}">${b.status==='confirmed'?'✅ Confirmed':'⏳ Pending'}</span></div>
             <p class="text-slate-300">स्थान: ${b.location} • तारीख: ${b.startDate}${b.endDate!==b.startDate?' → '+b.endDate:''}</p>
             <p class="text-gold-200">शिफ्ट: ${b.shift}</p>
             <p class="text-emerald-300">पेमेंट: ${b.paymentDone ? '✅ Payment Done' : '⏳ Payment Pending'}</p>
@@ -1325,3 +1540,4 @@
   </script>
 </body>
 </html>
+
